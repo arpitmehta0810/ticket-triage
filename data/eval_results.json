@@ -1,0 +1,50 @@
+{
+  "n": 20,
+  "category_accuracy": 100.0,
+  "priority_accuracy": 95.0,
+  "priority_within_one": 100.0,
+  "both_correct": 95.0,
+  "fallback_used": 0,
+  "by_category": {
+    "Billing": {
+      "n": 3,
+      "correct": 3
+    },
+    "Fraud": {
+      "n": 2,
+      "correct": 2
+    },
+    "Shipping": {
+      "n": 3,
+      "correct": 3
+    },
+    "Bug report": {
+      "n": 4,
+      "correct": 4
+    },
+    "Account": {
+      "n": 3,
+      "correct": 3
+    },
+    "Product inquiry": {
+      "n": 2,
+      "correct": 2
+    },
+    "Refund": {
+      "n": 2,
+      "correct": 2
+    },
+    "Other": {
+      "n": 1,
+      "correct": 1
+    }
+  },
+  "mistakes": [
+    {
+      "id": 12,
+      "text": "My package arrived damaged and the screen is cracked. I want a replacement.",
+      "expected": "Shipping/P3",
+      "got": "Shipping/P2"
+    }
+  ]
+}

@@ -30,7 +30,7 @@ class TicketIn(BaseModel):
 
 def run_batch(rows):
     """rows = [(ref, text)]. Triage 4 at a time, then save in the main thread."""
-    with ThreadPoolExecutor(max_workers=4) as ex:
+    with ThreadPoolExecutor(max_workers=2) as ex:
         results = list(ex.map(lambda r: triage_ticket(r[1]), rows))
     for (ref, _), res in zip(rows, results):
         res["ref"] = ref

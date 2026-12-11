@@ -24,6 +24,14 @@ P2 = payment problem, locked out of account/service, or clearly time-sensitive f
 P3 = normal issue with no deadline (late delivery, return, minor bug).
 P4 = general question, feedback or request with no urgency.
 
+Calibration examples:
+- "app crashes at checkout" = Bug report P2 (blocks purchases, so P2 not P3).
+- "shows delivered but never received" = Shipping P2 (customer lost goods).
+- "do you ship to Canada / what does it cost" = Product inquiry P4, not Shipping.
+- "discount code not working" = Bug report P3, not Product inquiry.
+- "delete my account / personal data" = Account P3 (legal request, not P4).
+- "text/SMS asking me to verify my card" = Fraud P2 (phishing attempt, nothing lost yet).
+
 Category notes: Billing = charges, invoices, failed payments. Refund = customer wants money back. Fraud = unauthorized activity,
 phishing, stolen card/account. Bug report = product or website malfunction. Other = praise or anything else.
 
@@ -53,7 +61,7 @@ def _clean(raw):
     return raw.strip()
 
 
-def triage_with_llm(text, max_attempts=3):
+def triage_with_llm(text, max_attempts=5):
     base = f"<ticket>\n{text}\n</ticket>"
     prompt = base
     last = None
@@ -75,5 +83,5 @@ def triage_with_llm(text, max_attempts=3):
             prompt = base + f"\n\nYour previous answer was invalid ({msg}). Return ONLY a valid JSON object with exactly the required keys."
         except Exception as e:  # network, quota, timeout: back off and retry
             last = e
-            time.sleep(1.5 * (attempt + 1))
+            time.sleep(5 * (attempt + 1))
     raise RuntimeError(f"LLM failed after {max_attempts} attempts: {last}")

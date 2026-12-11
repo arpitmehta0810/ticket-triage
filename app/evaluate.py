@@ -9,7 +9,7 @@ DATA = Path(__file__).resolve().parent.parent / "data"
 
 def run_eval():
     labeled = json.loads((DATA / "labeled_tickets.json").read_text())
-    with ThreadPoolExecutor(max_workers=4) as ex:
+    with ThreadPoolExecutor(max_workers=2) as ex:
         preds = list(ex.map(lambda t: triage_ticket(t["text"]), labeled))
     n = len(labeled)
     cat_ok = sum(p["category"] == t["category"] for p, t in zip(preds, labeled))
