@@ -1,0 +1,22 @@
+[
+ {"id": 1, "text": "I was charged twice for my March subscription. Please refund one payment today, this is urgent. Order #10482", "category": "Billing", "priority": "P2"},
+ {"id": 2, "text": "Someone logged into my account and placed 3 orders I never made using my card. Please lock everything NOW.", "category": "Fraud", "priority": "P1"},
+ {"id": 3, "text": "Where is my order #55120? It was supposed to arrive 5 days ago.", "category": "Shipping", "priority": "P3"},
+ {"id": 4, "text": "The app crashes every time I open the checkout page on my iPhone.", "category": "Bug report", "priority": "P2"},
+ {"id": 5, "text": "How do I change the email address on my account?", "category": "Account", "priority": "P4"},
+ {"id": 6, "text": "Do you ship to Canada and how much does it cost?", "category": "Product inquiry", "priority": "P4"},
+ {"id": 7, "text": "I returned the shoes two weeks ago and still have no refund.", "category": "Refund", "priority": "P3"},
+ {"id": 8, "text": "I cannot log in and the password reset email never arrives. I have a deadline today.", "category": "Account", "priority": "P2"},
+ {"id": 9, "text": "Your website is completely down. No customers can pay and we are losing sales every minute.", "category": "Bug report", "priority": "P1"},
+ {"id": 10, "text": "Love the new update, just wanted to say thanks to the team!", "category": "Other", "priority": "P4"},
+ {"id": 11, "text": "Can you send me an invoice for my last three payments? I need it for tax purposes.", "category": "Billing", "priority": "P4"},
+ {"id": 12, "text": "My package arrived damaged and the screen is cracked. I want a replacement.", "category": "Shipping", "priority": "P3"},
+ {"id": 13, "text": "The discount code SAVE20 is not working at checkout.", "category": "Bug report", "priority": "P3"},
+ {"id": 14, "text": "Please delete my account and all my personal data.", "category": "Account", "priority": "P3"},
+ {"id": 15, "text": "I want a refund for my annual plan. I have not used it at all.", "category": "Refund", "priority": "P3"},
+ {"id": 16, "text": "Is the Pro plan compatible with Android tablets?", "category": "Product inquiry", "priority": "P4"},
+ {"id": 17, "text": "URGENT: my payment failed but the money was deducted from my bank and the order still shows unpaid.", "category": "Billing", "priority": "P2"},
+ {"id": 18, "text": "I got a text saying my account is suspended and I must click a link to verify my card. Is this really from you?", "category": "Fraud", "priority": "P2"},
+ {"id": 19, "text": "Order #8841 shows as delivered but I never received anything.", "category": "Shipping", "priority": "P2"},
+ {"id": 20, "text": "The export to PDF button does nothing when I click it.", "category": "Bug report", "priority": "P3"}
+]
