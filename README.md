@@ -60,3 +60,17 @@ Honest caveat: calibration examples were taken from failures on the same 20 tick
 
 ## Deploy
 Render Blueprint using `render.yaml`. Set GEMINI_API_KEY in Render > Environment.
+
+## Project map
+| File | Role |
+|---|---|
+| app/main.py | API endpoints (the "head chef") |
+| app/triage.py | Pipeline: truncate, injection check, mask PII, LLM, fallback, SLA |
+| app/security.py | PII masking and prompt-injection detection |
+| app/llm.py | Gemini prompt, JSON output, retry and backoff |
+| app/schemas.py | Pydantic models, team routing table, SLA hours |
+| app/rules.py | Keyword fallback when the LLM fails |
+| app/db.py | SQLite storage, filters, dashboard stats |
+| app/evaluate.py | Accuracy test on 20 labeled tickets |
+| static/index.html | Frontend UI and Chart.js dashboard |
+| data/ | Labeled tickets and 40 AI-generated samples |
