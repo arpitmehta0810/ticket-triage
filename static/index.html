@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ticket Triage Assistant</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{--bg:#f5f6fa;--card:#fff;--ink:#1c2033;--muted:#6b7089;--line:#e3e5ef;--brand:#4f46e5;--brand2:#eef0ff}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(120deg,#312e81,#4f46e5);color:#fff;padding:18px 28px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+header h1{margin:0;font-size:20px}header p{margin:2px 0 0;font-size:13px;opacity:.85}
+nav{display:flex;gap:6px}
+nav button{background:rgba(255,255,255,.15);color:#fff;border:0;padding:8px 16px;border-radius:8px;cursor:pointer;font-size:14px}
+nav button.on{background:#fff;color:#312e81;font-weight:600}
+main{max-width:1200px;margin:22px auto;padding:0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:18px;box-shadow:0 1px 3px rgba(20,20,60,.04)}
+.card h3{margin:0 0 12px;font-size:15px}
+.inputs{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+@media(max-width:800px){.inputs{grid-template-columns:1fr}}
+textarea{width:100%;min-height:120px;border:1px solid var(--line);border-radius:10px;padding:12px;font:14px/1.5 inherit;resize:vertical}
+.drop{border:2px dashed #c7cbe6;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px;color:var(--muted);cursor:pointer;min-height:120px;font-size:14px}
+.drop.over{background:var(--brand2);border-color:var(--brand)}
+.drop b{color:var(--ink)}
+.bar{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+button.btn{background:var(--brand);color:#fff;border:0;padding:10px 18px;border-radius:9px;font-size:14px;cursor:pointer}
+button.btn.alt{background:var(--brand2);color:var(--brand)}
+button.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+button.btn:hover{filter:brightness(.95)}
+.muted{color:var(--muted);font-size:13px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;padding:8px;border-bottom:1px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.row{cursor:pointer}tr.row:hover{background:#fafaff}
+.empty{text-align:center;color:var(--muted);padding:30px}
+.badge{display:inline-block;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+.P1{background:#fee2e2;color:#b91c1c}.P2{background:#ffedd5;color:#c2410c}.P3{background:#fef9c3;color:#a16207}.P4{background:#dcfce7;color:#15803d}
+.cat{background:var(--brand2);color:var(--brand)}
+.Angry{background:#fee2e2;color:#b91c1c}.Frustrated{background:#ffedd5;color:#c2410c}.Neutral{background:#e5e7eb;color:#374151}.Positive{background:#dcfce7;color:#15803d}
+.flag{background:#fef3c7;color:#92400e}.ok{color:#15803d;font-size:12px}
+tr.detail td{background:#fafaff}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:800px){.grid2{grid-template-columns:1fr}}
+.grid2 h4{margin:0 0 6px;font-size:13px}
+.grid2 textarea{min-height:110px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:18px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.kpi b{display:block;font-size:28px}.kpi span{color:var(--muted);font-size:13px}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:18px}
+.chartbox{height:280px;position:relative}
+#busy{position:fixed;inset:0;background:rgba(255,255,255,.75);display:none;align-items:center;justify-content:center;z-index:10;font-size:16px;gap:12px}
+.spin{width:22px;height:22px;border:3px solid #c7cbe6;border-top-color:var(--brand);border-radius:50%;animation:s 1s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+#toast{position:fixed;bottom:22px;right:22px;background:#1c2033;color:#fff;padding:12px 18px;border-radius:10px;display:none;z-index:20;max-width:340px;font-size:14px}
+#toast.err{background:#b91c1c}
+.big{font-size:34px;font-weight:700;color:var(--brand)}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Ticket Triage Assistant</h1><p>AI-powered category, priority, sentiment, routing and first reply</p></div>
+  <nav>
+    <button class="on" data-tab="triage">Triage</button>
+    <button data-tab="dash">Dashboard</button>
+    <button data-tab="eval">Accuracy</button>
+  </nav>
+</header>
+<main>
+<section id="tab-triage">
+  <div class="card">
+    <h3>New tickets</h3>
+    <div class="inputs">
+      <div>
+        <textarea id="text" maxlength="2000" placeholder="Paste a customer ticket here, e.g. Hi, I was charged twice for my March subscription. Please refund one payment today, this is urgent. Order #10482"></textarea>
+        <div class="muted"><span id="count">0</span> / 2000 characters</div>
+      </div>
+      <div class="drop" id="drop"><b>Drop tickets.csv here</b><span>or click to browse</span><span class="muted">columns: id, subject, body</span><input type="file" id="file" accept=".csv" hidden></div>
+    </div>
+    <div class="bar">
+      <button class="btn" id="go">Triage ticket</button>
+      <button class="btn alt" id="samples">Load sample tickets</button>
+      <button class="btn ghost" id="reset">Clear all</button>
+      <a class="btn ghost" style="text-decoration:none" href="/api/export">Export CSV</a>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Triaged tickets</h3>
+    <div class="filters">
+      <select id="fCat"></select><select id="fPri"></select><select id="fTeam"></select>
+      <span class="muted" id="shown"></span>
+    </div>
+    <div style="overflow-x:auto">
+    <table>
+      <thead><tr><th>#</th><th>Ticket</th><th>Category</th><th>Priority</th><th>Sentiment</th><th>Route to</th><th>Respond by</th><th>Review</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    </div>
+    <p class="muted">Click a row to see the drafted reply. Card numbers, emails and phone numbers are masked before reaching the AI.</p>
+  </div>
+</section>
+
+<section id="tab-dash" hidden>
+  <div class="kpis" id="kpis"></div>
+  <div class="charts">
+    <div class="card"><h3>Ticket volume by category</h3><div class="chartbox"><canvas id="cCat"></canvas></div></div>
+    <div class="card"><h3>Tickets by urgency</h3><div class="chartbox"><canvas id="cPri"></canvas></div></div>
+    <div class="card"><h3>Tickets by team</h3><div class="chartbox"><canvas id="cTeam"></canvas></div></div>
+    <div class="card"><h3>Customer sentiment</h3><div class="chartbox"><canvas id="cSent"></canvas></div></div>
+  </div>
+</section>
+
+<section id="tab-eval" hidden>
+  <div class="card">
+    <h3>Accuracy on 20 hand-labeled tickets</h3>
+    <button class="btn" id="runEval">Run evaluation</button>
+    <span class="muted"> takes about 20 seconds</span>
+    <div id="evalOut" style="margin-top:16px"></div>
+  </div>
+</section>
+</main>
+
+<div id="busy"><div class="spin"></div><span id="busyText"></span></div>
+<div id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const CATS = ["Billing","Refund","Shipping","Account","Bug report","Fraud","Product inquiry","Other"];
+const PRIS = ["P1","P2","P3","P4"];
+const TEAMS = ["Payments team","Logistics team","Customer Support","Engineering","Trust & Safety","Sales"];
+const PCOL = {P1:"#ef4444",P2:"#f97316",P3:"#eab308",P4:"#22c55e"};
+let tickets = [], charts = {}, stats = null;
+
+function fill(id, label, arr){ $(id).innerHTML = `<option value="">${label}</option>` + arr.map(v => `<option>${esc(v)}</option>`).join(""); }
+fill("#fCat","All categories",CATS); fill("#fPri","All priorities",PRIS); fill("#fTeam","All teams",TEAMS);
+
+function toast(msg, err){ const t=$("#toast"); t.textContent=msg; t.className=err?"err":""; t.style.display="block"; clearTimeout(toast.t); toast.t=setTimeout(()=>t.style.display="none",4000); }
+function busy(on, label){ $("#busy").style.display = on ? "flex" : "none"; $("#busyText").textContent = label || ""; }
+async function api(path, opts){
+  const r = await fetch(path, opts);
+  if(!r.ok){ let m = "Request failed"; try{ m = (await r.json()).detail || m; }catch(e){} throw new Error(m); }
+  return r.json();
+}
+const fmtDate = s => new Date(s).toLocaleString([], {dateStyle:"short", timeStyle:"short"});
+
+async function loadTickets(){
+  const p = new URLSearchParams();
+  if($("#fCat").value) p.set("category", $("#fCat").value);
+  if($("#fPri").value) p.set("priority", $("#fPri").value);
+  if($("#fTeam").value) p.set("team", $("#fTeam").value);
+  tickets = await api("/api/tickets?" + p.toString());
+  renderTable();
+}
+async function refresh(){
+  stats = await api("/api/stats");
+  await loadTickets();
+  if(!$("#tab-dash").hidden) renderCharts();
+}
+
+function renderTable(){
+  $("#shown").textContent = tickets.length + " shown";
+  const tb = $("#rows");
+  if(!tickets.length){ tb.innerHTML = '<tr><td colspan="8" class="empty">No tickets yet. Paste one above or load the sample tickets.</td></tr>'; return; }
+  tb.innerHTML = tickets.map((t,i) => `
+    <tr class="row" data-i="${i}">
+      <td>${esc(t.ref || t.id)}</td>
+      <td style="max-width:340px">${esc(t.text.length > 110 ? t.text.slice(0,110) + "…" : t.text)}</td>
+      <td><span class="badge cat">${esc(t.category)}</span></td>
+      <td><span class="badge ${esc(t.priority)}">${esc(t.priority)}</span></td>
+      <td><span class="badge ${esc(t.sentiment)}">${esc(t.sentiment)}</span></td>
+      <td>${esc(t.team)}</td>
+      <td>${esc(fmtDate(t.due_at))}</td>
+      <td>${t.needs_review ? '<span class="badge flag">Review</span>' : '<span class="ok">OK</span>'}</td>
+    </tr>
+    <tr class="detail" hidden><td colspan="8"><div class="grid2">
+      <div><h4>Ticket (PII masked)</h4><p>${esc(t.text)}</p>
+        <p class="muted">Confidence ${esc(t.confidence)} · answered by ${t.source === "llm" ? "AI" : "rule-based fallback"}${t.pii_masked ? " · masked: " + esc(t.pii_masked) : ""}${t.truncated ? " · truncated to 2000 chars" : ""}</p>
+        ${t.needs_review ? `<p><span class="badge flag">Needs human review</span> <span class="muted">${esc(t.review_reasons)}</span></p>` : ""}
+      </div>
+      <div><h4>Drafted reply</h4><textarea readonly id="r${i}">${esc(t.reply)}</textarea>
+        <div class="bar"><button class="btn" data-act="copy" data-i="${i}">Copy reply</button><button class="btn ghost" data-act="edit" data-i="${i}">Edit</button></div>
+      </div>
+    </div></td></tr>`).join("");
+}
+
+$("#rows").addEventListener("click", e => {
+  const btn = e.target.closest("button[data-act]");
+  if(btn){
+    const ta = $("#r" + btn.dataset.i);
+    if(btn.dataset.act === "copy"){ navigator.clipboard.writeText(ta.value).then(() => toast("Reply copied")); }
+    else { ta.readOnly = !ta.readOnly; btn.textContent = ta.readOnly ? "Edit" : "Done editing"; if(!ta.readOnly) ta.focus(); }
+    return;
+  }
+  const row = e.target.closest("tr.row");
+  if(row){ const d = row.nextElementSibling; d.hidden = !d.hidden; }
+});
+
+["#fCat","#fPri","#fTeam"].forEach(id => $(id).addEventListener("change", loadTickets));
+$("#text").addEventListener("input", () => $("#count").textContent = $("#text").value.length);
+
+$("#go").onclick = async () => {
+  const text = $("#text").value.trim();
+  if(!text) return toast("Paste a ticket first", true);
+  busy(true, "Triaging ticket…");
+  try{
+    await api("/api/triage", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({text})});
+    $("#text").value = ""; $("#count").textContent = "0";
+    await refresh(); toast("Ticket triaged");
+  }catch(e){ toast(e.message, true); }
+  busy(false);
+};
+
+function batchMsg(r){
+  let m = `Triaged ${r.processed} tickets`;
+  const sk = [];
+  if(r.skipped_duplicates) sk.push(r.skipped_duplicates + " duplicates");
+  if(r.skipped_empty) sk.push(r.skipped_empty + " empty");
+  if(r.skipped_over_limit) sk.push(r.skipped_over_limit + " over the 100-ticket limit");
+  return sk.length ? m + " (skipped " + sk.join(", ") + ")" : m;
+}
+async function uploadCsv(file){
+  if(!file) return;
+  const fd = new FormData(); fd.append("file", file);
+  busy(true, "Triaging CSV, this can take a minute…");
+  try{ const r = await api("/api/triage/csv", {method:"POST", body: fd}); await refresh(); toast(batchMsg(r)); }
+  catch(e){ toast(e.message, true); }
+  busy(false); $("#file").value = "";
+}
+const drop = $("#drop");
+drop.onclick = () => $("#file").click();
+$("#file").onchange = e => uploadCsv(e.target.files[0]);
+["dragover","dragenter"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave","drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", e => uploadCsv(e.dataTransfer.files[0]));
+
+$("#samples").onclick = async () => {
+  busy(true, "Triaging sample tickets…");
+  try{ const r = await api("/api/samples", {method:"POST"}); await refresh(); toast(batchMsg(r)); }
+  catch(e){ toast(e.message, true); }
+  busy(false);
+};
+$("#reset").onclick = async () => {
+  if(!confirm("Delete all triaged tickets?")) return;
+  await api("/api/reset", {method:"POST"}); await refresh(); toast("Cleared");
+};
+
+function mk(id, type, obj, colors){
+  const labels = Object.keys(obj), data = Object.values(obj);
+  if(charts[id]) charts[id].destroy();
+  const bar = type === "bar";
+  charts[id] = new Chart($(id), {
+    type,
+    data: {labels, datasets: [{data, backgroundColor: colors || "#6366f1", borderRadius: bar ? 6 : 0}]},
+    options: {responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display: !bar, position:"bottom"}},
+      scales: bar ? {y:{beginAtZero:true, ticks:{precision:0}}, x:{grid:{display:false}}} : {}}
+  });
+}
+function renderCharts(){
+  if(!stats) return;
+  const p1 = stats.by_priority.P1 || 0;
+  $("#kpis").innerHTML = [["Total tickets", stats.total], ["P1 critical", p1], ["Need human review", stats.needs_review], ["Answered by fallback", stats.fallback]]
+    .map(([l,v]) => `<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join("");
+  const pri = {}; PRIS.forEach(p => pri[p] = stats.by_priority[p] || 0);
+  mk("#cCat","bar",stats.by_category);
+  mk("#cPri","doughnut",pri,PRIS.map(p => PCOL[p]));
+  mk("#cTeam","bar",stats.by_team,"#8b5cf6");
+  mk("#cSent","doughnut",stats.by_sentiment,["#ef4444","#f97316","#9ca3af","#22c55e"]);
+}
+
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
+  ["triage","dash","eval"].forEach(t => $("#tab-" + t).hidden = t !== b.dataset.tab);
+  if(b.dataset.tab === "dash") renderCharts();
+});
+
+function showEval(r){
+  if(!r || !r.n){ $("#evalOut").innerHTML = '<p class="muted">No evaluation run yet.</p>'; return; }
+  const rows = Object.entries(r.by_category).map(([c,d]) => `<tr><td>${esc(c)}</td><td>${d.correct} / ${d.n}</td></tr>`).join("");
+  const mist = r.mistakes.map(m => `<tr><td>${m.id}</td><td>${esc(m.text)}</td><td>${esc(m.expected)}</td><td>${esc(m.got)}</td></tr>`).join("");
+  $("#evalOut").innerHTML = `
+    <div class="kpis">
+      <div class="kpi"><div class="big">${r.category_accuracy}%</div><span>Category accuracy</span></div>
+      <div class="kpi"><div class="big">${r.priority_accuracy}%</div><span>Priority exact match</span></div>
+      <div class="kpi"><div class="big">${r.priority_within_one}%</div><span>Priority within one level</span></div>
+      <div class="kpi"><div class="big">${r.both_correct}%</div><span>Both correct</span></div>
+    </div>
+    <p class="muted">${r.n} tickets · fallback used on ${r.fallback_used}</p>
+    <table style="max-width:420px"><thead><tr><th>Category</th><th>Correct</th></tr></thead><tbody>${rows}</tbody></table>
+    ${r.mistakes.length ? `<h4>Mistakes</h4><table><thead><tr><th>#</th><th>Ticket</th><th>Expected</th><th>Got</th></tr></thead><tbody>${mist}</tbody></table>` : "<p>No mistakes.</p>"}`;
+}
+$("#runEval").onclick = async () => {
+  busy(true, "Running evaluation on 20 labeled tickets…");
+  try{ showEval(await api("/api/eval", {method:"POST"})); }catch(e){ toast(e.message, true); }
+  busy(false);
+};
+
+refresh().catch(e => toast(e.message, true));
+api("/api/eval").then(showEval).catch(() => {});
+</script>
+</body>
+</html>
